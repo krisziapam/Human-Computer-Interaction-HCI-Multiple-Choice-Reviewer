@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HCI 100-Question MCQ Reviewer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    h1, h2 {
+      margin-top: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #ffffffee;
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #ddd;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .question-card {
+      margin-bottom: 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+    .question-meta {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .question-text {
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    .option {
+      display: block;
+      padding: 10px 12px;
+      margin: 8px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .option:hover {
+      background: #f9fafb;
+    }
+    .option input {
+      margin-right: 10px;
+    }
+    .correct {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+    }
+    .incorrect {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+    }
+    .missed-correct {
+      background: #ecfccb !important;
+      border-color: #65a30d !important;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      background: #2563eb;
+      color: white;
+      transition: 0.2s ease;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button.secondary {
+      background: #475569;
+    }
+    button.secondary:hover {
+      background: #334155;
+    }
+    .result {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    .answer-text {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #166534;
+      display: none;
+    }
+    .footer-note {
+      font-size: 0.95rem;
+      color: #555;
+    }
+    @media (max-width: 640px) {
+      .container { padding: 14px; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container">
+      <h1>Human-Computer Interaction (HCI) Reviewer</h1>
+      <p>100-Question Multiple Choice Reviewer for I.T. Course</p>
+      <div class="stats">
+        <div class="stat-box">
+          <div>Total Questions</div>
+          <strong id="totalQuestions">100</strong>
+        </div>
+        <div class="stat-box">
+          <div>Answered</div>
+          <strong id="answeredCount">0</strong>
+        </div>
+        <div class="stat-box">
+          <div>Score</div>
+          <strong id="scoreText">0 / 100</strong>
+        </div>
+        <div class="stat-box">
+          <div>Percentage</div>
+          <strong id="percentageText">0%</strong>
+        </div>
+      </div>
+      <div class="buttons">
+        <button onclick="submitQuiz()">Submit Answers</button>
+        <button class="secondary" onclick="resetQuiz()">Reset Quiz</button>
+        <button class="secondary" onclick="scrollToTopPage()">Back to Top</button>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h2>Instructions</h2>
+      <p>Select one answer for each question. Click <strong>Submit Answers</strong> to check your score and see the correct answers.</p>
+      <p class="footer-note">This single-file HTML can be uploaded directly to GitHub and used with GitHub Pages.</p>
+    </div>
+
+    <div id="quiz"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {chapter:"Chapter 2: The Human", question:"Which sense is primarily responsible for detecting light?", options:{A:"Hearing",B:"Vision",C:"Touch",D:"Movement"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Reading involves which cognitive process?", options:{A:"Motor skills",B:"Memory only",C:"Visual perception and comprehension",D:"Hearing"}, answer:"C"},
+      {chapter:"Chapter 2: The Human", question:"Which sense detects sound waves?", options:{A:"Vision",B:"Touch",C:"Hearing",D:"Movement"}, answer:"C"},
+      {chapter:"Chapter 2: The Human", question:"Touch receptors are found in the:", options:{A:"Eyes",B:"Skin",C:"Ears",D:"Brain"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Movement is controlled by the:", options:{A:"Nervous system",B:"Digestive system",C:"Respiratory system",D:"Circulatory system"}, answer:"A"},
+      {chapter:"Chapter 2: The Human", question:"Short-term memory typically holds information for:", options:{A:"Hours",B:"Days",C:"Seconds",D:"Weeks"}, answer:"C"},
+      {chapter:"Chapter 2: The Human", question:"Long-term memory stores information for:", options:{A:"Seconds",B:"Minutes",C:"Hours",D:"Long durations"}, answer:"D"},
+      {chapter:"Chapter 2: The Human", question:"Which factor affects readability most?", options:{A:"Sound",B:"Color and contrast",C:"Smell",D:"Taste"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Visual acuity refers to:", options:{A:"Hearing ability",B:"Sharpness of vision",C:"Touch sensitivity",D:"Memory strength"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Cognitive load refers to:", options:{A:"Physical effort",B:"Mental effort",C:"Emotional stress",D:"Muscle strength"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"The human eye is sensitive to:", options:{A:"Sound waves",B:"Light waves",C:"Heat waves",D:"Radio waves"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Which memory type is limited in capacity?", options:{A:"Long-term",B:"Short-term",C:"Sensory",D:"Permanent"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Sensory memory lasts for:", options:{A:"Seconds",B:"Minutes",C:"Milliseconds",D:"Hours"}, answer:"C"},
+      {chapter:"Chapter 2: The Human", question:"Which is an example of motor output?", options:{A:"Thinking",B:"Clicking a mouse",C:"Seeing a screen",D:"Hearing sound"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Perception is the process of:", options:{A:"Storing data",B:"Interpreting sensory input",C:"Moving objects",D:"Programming"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Which sense is fastest?", options:{A:"Vision",B:"Hearing",C:"Touch",D:"Smell"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Human error often occurs due to:", options:{A:"Perfect systems",B:"Poor design",C:"High memory",D:"Fast processors"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Attention span affects:", options:{A:"Processing speed",B:"Focus on tasks",C:"Hardware",D:"Networking"}, answer:"B"},
+      {chapter:"Chapter 2: The Human", question:"Which improves memory retention?", options:{A:"Repetition",B:"Ignoring",C:"Deleting",D:"Skipping"}, answer:"A"},
+      {chapter:"Chapter 2: The Human", question:"Recognition is easier than:", options:{A:"Learning",B:"Recall",C:"Thinking",D:"Seeing"}, answer:"B"},
+
+      {chapter:"Chapter 3: The Computer", question:"Input devices are used to:", options:{A:"Display output",B:"Enter data",C:"Store files",D:"Process data"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"Output devices provide:", options:{A:"Data entry",B:"Feedback",C:"Storage",D:"Input"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"Keyboard is a:", options:{A:"Output device",B:"Input device",C:"Storage device",D:"Processor"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"Monitor is a:", options:{A:"Input device",B:"Output device",C:"CPU",D:"Memory"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"Virtual reality provides:", options:{A:"Real-world interaction",B:"Simulated environments",C:"Data storage",D:"Programming tools"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"Processing refers to:", options:{A:"Inputting data",B:"Computing data",C:"Displaying data",D:"Deleting data"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"CPU stands for:", options:{A:"Central Process Unit",B:"Central Processing Unit",C:"Computer Personal Unit",D:"Control Processing Unit"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"Mouse is used for:", options:{A:"Display",B:"Input",C:"Storage",D:"Processing"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"VR headsets are:", options:{A:"Input devices",B:"Output devices",C:"Both",D:"None"}, answer:"C"},
+      {chapter:"Chapter 3: The Computer", question:"Processing speed affects:", options:{A:"User satisfaction",B:"Color",C:"Sound",D:"Memory only"}, answer:"A"},
+      {chapter:"Chapter 3: The Computer", question:"Touchscreen is:", options:{A:"Input only",B:"Output only",C:"Both input and output",D:"None"}, answer:"C"},
+      {chapter:"Chapter 3: The Computer", question:"GPU handles:", options:{A:"Networking",B:"Graphics processing",C:"Storage",D:"Input"}, answer:"B"},
+      {chapter:"Chapter 3: The Computer", question:"VR immersion depends on:", options:{A:"Sound only",B:"Visual only",C:"Multiple senses",D:"None"}, answer:"C"},
+      {chapter:"Chapter 3: The Computer", question:"Storage devices include:", options:{A:"Keyboard",B:"Mouse",C:"Hard drive",D:"Monitor"}, answer:"C"},
+      {chapter:"Chapter 3: The Computer", question:"Input latency affects:", options:{A:"User experience",B:"Storage",C:"CPU only",D:"Networking"}, answer:"A"},
+
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Interaction models describe:", options:{A:"Hardware",B:"User-system communication",C:"Networking",D:"Storage"}, answer:"B"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Norman’s model includes:", options:{A:"3 stages",B:"5 stages",C:"7 stages",D:"10 stages"}, answer:"C"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Interaction framework focuses on:", options:{A:"Code",B:"Communication flow",C:"Hardware",D:"Storage"}, answer:"B"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Interaction style includes:", options:{A:"Programming",B:"GUI",C:"Networking",D:"Storage"}, answer:"B"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Command line is an example of:", options:{A:"Interaction style",B:"Storage",C:"Output",D:"Input"}, answer:"A"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"GUI stands for:", options:{A:"General User Interface",B:"Graphical User Interface",C:"Global User Input",D:"Graphic Utility Interface"}, answer:"B"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Direct manipulation means:", options:{A:"Using commands",B:"Interacting visually",C:"Coding",D:"Storing data"}, answer:"B"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Feedback in interaction is:", options:{A:"Storage",B:"Response to user actions",C:"Input",D:"Code"}, answer:"B"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Affordance means:", options:{A:"Cost",B:"Possible actions",C:"Storage",D:"Output"}, answer:"B"},
+      {chapter:"Chapter 4: Interaction: Human and Computers", question:"Consistency improves:", options:{A:"Confusion",B:"Usability",C:"Errors",D:"Complexity"}, answer:"B"},
+
+      {chapter:"Chapter 5: Paradigms", question:"Paradigms are:", options:{A:"Devices",B:"Models of interaction",C:"Storage",D:"Code"}, answer:"B"},
+      {chapter:"Chapter 5: Paradigms", question:"Studying paradigms helps:", options:{A:"Reduce knowledge",B:"Improve design",C:"Increase errors",D:"Ignore users"}, answer:"B"},
+      {chapter:"Chapter 5: Paradigms", question:"Example paradigm:", options:{A:"Desktop metaphor",B:"Hard drive",C:"CPU",D:"RAM"}, answer:"A"},
+      {chapter:"Chapter 5: Paradigms", question:"Mobile interaction is a:", options:{A:"Paradigm",B:"Storage",C:"Input",D:"Output"}, answer:"A"},
+      {chapter:"Chapter 5: Paradigms", question:"Ubiquitous computing means:", options:{A:"Limited computing",B:"Everywhere computing",C:"No computing",D:"Slow computing"}, answer:"B"},
+
+      {chapter:"Chapter 6: Interaction Design Basics", question:"Golden rule focuses on:", options:{A:"Code",B:"Usability",C:"Storage",D:"Networking"}, answer:"B"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"Design process includes:", options:{A:"Planning",B:"Testing",C:"Iteration",D:"All of the above"}, answer:"D"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"User focus means:", options:{A:"Ignore user",B:"Design for user needs",C:"Design for developer",D:"None"}, answer:"B"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"SDLC stands for:", options:{A:"Software Development Life Cycle",B:"System Data Logic Code",C:"Software Data Logic Cycle",D:"None"}, answer:"A"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"Navigation design ensures:", options:{A:"Confusion",B:"Easy movement",C:"Errors",D:"Delay"}, answer:"B"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"Screen design focuses on:", options:{A:"Hardware",B:"Layout",C:"Networking",D:"Storage"}, answer:"B"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"User control means:", options:{A:"System controls user",B:"User controls system",C:"No control",D:"Developer control"}, answer:"B"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"Prototyping helps:", options:{A:"Delay",B:"Test ideas",C:"Remove design",D:"Ignore users"}, answer:"B"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"Iteration means:", options:{A:"One-time design",B:"Repeated improvement",C:"No testing",D:"Final product"}, answer:"B"},
+      {chapter:"Chapter 6: Interaction Design Basics", question:"Usability includes:", options:{A:"Efficiency",B:"Effectiveness",C:"Satisfaction",D:"All of the above"}, answer:"D"},
+
+      {chapter:"General HCI Review", question:"HCI stands for:", options:{A:"Human Computer Interaction",B:"High Computer Input",C:"Human Control Interface",D:"None"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Usability testing involves:", options:{A:"Users",B:"Developers only",C:"Managers",D:"None"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Heuristics are:", options:{A:"Rules of thumb",B:"Code",C:"Storage",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Nielsen proposed:", options:{A:"5 heuristics",B:"10 heuristics",C:"20 heuristics",D:"2 heuristics"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Error prevention is:", options:{A:"Ignore errors",B:"Avoid mistakes",C:"Increase bugs",D:"None"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Learnability refers to:", options:{A:"Ease of learning",B:"Speed",C:"Storage",D:"Code"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Efficiency refers to:", options:{A:"Slow use",B:"Fast task completion",C:"Errors",D:"Storage"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Memorability refers to:", options:{A:"Easy recall",B:"Hard use",C:"Storage",D:"Input"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Accessibility ensures:", options:{A:"Only experts use",B:"Everyone can use",C:"Limited users",D:"None"}, answer:"B"},
+      {chapter:"General HCI Review", question:"UX stands for:", options:{A:"User Experience",B:"User Execution",C:"Universal Experience",D:"None"}, answer:"A"},
+      {chapter:"General HCI Review", question:"UI stands for:", options:{A:"User Interface",B:"User Input",C:"Universal Interface",D:"None"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Feedback should be:", options:{A:"Delayed",B:"Immediate",C:"Ignored",D:"Complex"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Constraints limit:", options:{A:"Errors",B:"Users",C:"Design",D:"Code"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Consistency helps users:", options:{A:"Learn faster",B:"Get confused",C:"Slow down",D:"None"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Visibility means:", options:{A:"Hidden elements",B:"Clear options",C:"No design",D:"Storage"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Mapping refers to:", options:{A:"Relationship between controls and effects",B:"Storage",C:"Code",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Affordances suggest:", options:{A:"Actions",B:"Storage",C:"Code",D:"None"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Fitts’s Law predicts:", options:{A:"Speed of movement",B:"Memory",C:"Storage",D:"Code"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Hick’s Law relates to:", options:{A:"Decision time",B:"Storage",C:"Code",D:"Input"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Cognitive walkthrough is:", options:{A:"Evaluation method",B:"Storage",C:"Code",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Personas represent:", options:{A:"Real users",B:"Imaginary users",C:"Hardware",D:"Code"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Scenarios describe:", options:{A:"Use cases",B:"Storage",C:"Code",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Wireframes are:", options:{A:"Final design",B:"Basic layout",C:"Code",D:"Hardware"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Mockups are:", options:{A:"Interactive",B:"Static designs",C:"Code",D:"Hardware"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Prototypes are:", options:{A:"Early models",B:"Final product",C:"Storage",D:"Code"}, answer:"A"},
+      {chapter:"General HCI Review", question:"A/B testing compares:", options:{A:"Two versions",B:"Code",C:"Storage",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Heuristic evaluation uses:", options:{A:"Experts",B:"Users only",C:"Code",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"User-centered design focuses on:", options:{A:"Developers",B:"Users",C:"Code",D:"Hardware"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Iterative design means:", options:{A:"One step",B:"Repeated cycles",C:"No testing",D:"Final only"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Feedback loop improves:", options:{A:"Design",B:"Errors",C:"Storage",D:"Code"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Mental models are:", options:{A:"User understanding",B:"Code",C:"Storage",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Discoverability means:", options:{A:"Hidden features",B:"Easy to find features",C:"Code",D:"Storage"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Dark patterns are:", options:{A:"Ethical design",B:"Manipulative design",C:"Good UI",D:"None"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Responsive design adapts to:", options:{A:"Screen size",B:"Storage",C:"Code",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Mobile-first design prioritizes:", options:{A:"Desktop",B:"Mobile",C:"Storage",D:"Code"}, answer:"B"},
+      {chapter:"General HCI Review", question:"Flat design uses:", options:{A:"Minimal elements",B:"Complex textures",C:"Code",D:"Storage"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Skeuomorphic design mimics:", options:{A:"Real objects",B:"Code",C:"Storage",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Accessibility guidelines include:", options:{A:"WCAG",B:"HTML",C:"CSS",D:"CPU"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Color contrast improves:", options:{A:"Readability",B:"Storage",C:"Code",D:"Hardware"}, answer:"A"},
+      {chapter:"General HCI Review", question:"Good HCI design results in:", options:{A:"Frustration",B:"Efficiency and satisfaction",C:"Errors",D:"Confusion"}, answer:"B"}
+    ];
+
+    const quizContainer = document.getElementById('quiz');
+    const answeredCountEl = document.getElementById('answeredCount');
+    const scoreTextEl = document.getElementById('scoreText');
+    const percentageTextEl = document.getElementById('percentageText');
+    const resultEl = document.getElementById('result');
+
+    function renderQuiz() {
+      quizContainer.innerHTML = questions.map((q, index) => {
+        const optionsHtml = Object.entries(q.options).map(([key, value]) => `
+          <label class="option" id="q${index}_${key}_label">
+            <input type="radio" name="q${index}" value="${key}" onchange="updateAnsweredCount()" />
+            <strong>${key}.</strong> ${value}
+          </label>
+        `).join('');
+
+        return `
+          <div class="question-card" id="question-${index}">
+            <div class="question-meta">${q.chapter} • Question ${index + 1}</div>
+            <div class="question-text">${index + 1}. ${q.question}</div>
+            <div>${optionsHtml}</div>
+            <div class="answer-text" id="answer-${index}">Correct Answer: <strong>${q.answer}. ${q.options[q.answer]}</strong></div>
+          </div>
+        `;
+      }).join('');
+      updateAnsweredCount();
+    }
+
+    function updateAnsweredCount() {
+      let answered = 0;
+      questions.forEach((_, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selected) answered++;
+      });
+      answeredCountEl.textContent = answered;
+    }
+
+    function submitQuiz() {
+      let score = 0;
+
+      questions.forEach((q, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        const answerBox = document.getElementById(`answer-${index}`);
+
+        Object.keys(q.options).forEach(key => {
+          const label = document.getElementById(`q${index}_${key}_label`);
+          label.classList.remove('correct', 'incorrect', 'missed-correct');
+        });
+
+        if (selected) {
+          const selectedLabel = document.getElementById(`q${index}_${selected.value}_label`);
+          const correctLabel = document.getElementById(`q${index}_${q.answer}_label`);
+
+          if (selected.value === q.answer) {
+            score++;
+            selectedLabel.classList.add('correct');
+          } else {
+            selectedLabel.classList.add('incorrect');
+            correctLabel.classList.add('missed-correct');
+          }
+        } else {
+          const correctLabel = document.getElementById(`q${index}_${q.answer}_label`);
+          correctLabel.classList.add('missed-correct');
+        }
+
+        answerBox.style.display = 'block';
+      });
+
+      const percentage = ((score / questions.length) * 100).toFixed(2);
+      scoreTextEl.textContent = `${score} / ${questions.length}`;
+      percentageTextEl.textContent = `${percentage}%`;
+      resultEl.textContent = `You scored ${score} out of ${questions.length} (${percentage}%).`;
+      scrollToTopPage();
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
+      document.querySelectorAll('.option').forEach(label => {
+        label.classList.remove('correct', 'incorrect', 'missed-correct');
+      });
+      document.querySelectorAll('.answer-text').forEach(el => {
+        el.style.display = 'none';
+      });
+      answeredCountEl.textContent = '0';
+      scoreTextEl.textContent = `0 / ${questions.length}`;
+      percentageTextEl.textContent = '0%';
+      resultEl.textContent = '';
+      scrollToTopPage();
+    }
+
+    function scrollToTopPage() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
